@@ -1,39 +1,52 @@
-from core.huffman_tree import HuffmanTree
+import os
+from typing import Any, Dict
+
+from .codec import EcoCodecPy
+from .compressor import HZIP_MAGIC, HZIP_VERSION
 
 
 class Decompressor:
+    """Streaming .hzip v2 decompressor mirroring EcoStreamDecompressor."""
 
-    def decompress_file(self, input_path, output_path):
+    def decompress_file(self, input_path: str, output_path: str) -> Dict[str, Any]:
+        with open(input_path, "rb") as fin:
+            magic = fin.read(4)
+            if magic != HZIP_MAGIC:
+                raise ValueError("Invalid archive format: missing HZIP header")
 
-        with open(input_path, "rb") as f:
+            header_flags = fin.read(2)
+            if len(header_flags) < 2 or header_flags[0] != HZIP_VERSION:
+                raise ValueError("Unsupported HZIP archive version")
 
-            # read filename length
-            name_length = int.from_bytes(f.read(2), "big")
+            name_length_bytes = fin.read(2)
+            if len(name_length_bytes) < 2:
+                raise ValueError("Corrupt HZIP filename length")
+            name_length = int.from_bytes(name_length_bytes, "big")
+            raw_name = fin.read(name_length).decode("utf-8", errors="replace")
+            filename = os.path.basename(raw_name) or "decompressed_file"
 
-            # read filename
-            filename = f.read(name_length).decode()
+            orig_size_bytes = fin.read(8)
+            if len(orig_size_bytes) < 8:
+                raise ValueError("Corrupt HZIP size header")
+            original_size = int.from_bytes(orig_size_bytes, "big")
 
-            # read compressed data
-            compressed_data = f.read()
+            decoded_total = 0
+            with open(output_path, "wb") as fout:
+                while True:
+                    len_bytes = fin.read(4)
+                    if len(len_bytes) < 4:
+                        raise ValueError("Truncated HZIP stream frame header")
+                    frame_len = int.from_bytes(len_bytes, "big")
+                    if frame_len == 0:
+                        break
+                    frame = fin.read(frame_len)
+                    if len(frame) < frame_len:
+                        raise ValueError("Truncated HZIP frame payload")
+                    extracted = EcoCodecPy.decompress_frame(frame)
+                    fout.write(extracted)
+                    decoded_total += len(extracted)
 
-        bit_string = ""
+        if decoded_total != original_size:
+            raise ValueError("Corrupt HZIP stream: decoded byte count mismatch")
 
-        for byte in compressed_data:
-            bit_string += format(byte, "08b")
-
-        decoded_text = ""
-
-        current_bits = ""
-
-        reverse_codes = {}
-
-        # simple decoding (example placeholder)
-        # full Huffman tree decode can be added later
-
-        for bit in bit_string:
-            current_bits += bit
-
-        decoded_text = bit_string
-
-        with open(output_path, "w") as f:
-            f.write(decoded_text)
+        return {"filename": filename, "original_size": original_size}

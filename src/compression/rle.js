@@ -1,26 +1,27 @@
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    RUN-LENGTH ENCODER
-   Role: Pre-processes streams by collapsing repeating sequential bytes
-   (e.g., compressing large blocks of blank space in a bitmap).
+   Pre-processes byte streams by collapsing consecutive repeated bytes
+   into [count (1-255), value] pairs.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 class RLEncoder {
+  /**
+   * Encodes a Uint8Array using 8-bit run-length pairs [count, byte].
+   * @param {Uint8Array} uint8Array
+   * @returns {Uint8Array}
+   */
   static encode(uint8Array) {
     if (!uint8Array || uint8Array.length === 0) return new Uint8Array(0);
 
-    // PRE-ALLOCATION OPTIMIZATION: Maxing out initial memory prevents the JavaScript Engine's
-    // Garbage Collector from frequently halting execution to dynamically resize the array.
     const encoded = new Uint8Array(uint8Array.length * 2);
     let outIdx = 0;
     let count = 1;
     let currentByte = uint8Array[0];
 
     for (let i = 1; i < uint8Array.length; i++) {
-      // Counter peaks at 255 to fit within a standard 8-bit unsigned integer limitation
       if (uint8Array[i] === currentByte && count < 255) {
         count++;
       } else {
-        // Run ended. Save count and value sequence
         encoded[outIdx++] = count;
         encoded[outIdx++] = currentByte;
         currentByte = uint8Array[i];
@@ -30,17 +31,28 @@ class RLEncoder {
     encoded[outIdx++] = count;
     encoded[outIdx++] = currentByte;
 
-    // Discard unused memory bounds before network transport
     return encoded.slice(0, outIdx);
   }
 
+  /**
+   * Decodes an RLE-encoded byte stream back to original bytes.
+   * @param {Uint8Array} encodedArray
+   * @returns {Uint8Array}
+   */
   static decode(encodedArray) {
     if (!encodedArray || encodedArray.length === 0) return new Uint8Array(0);
+    if (encodedArray.length % 2 !== 0) {
+      throw new Error("Invalid RLE stream: odd byte length");
+    }
 
-    // Exact memory prediction to prevent array resizing overhead on the receiver
     let totalLen = 0;
-    for (let i = 0; i < encodedArray.length; i += 2)
-      totalLen += encodedArray[i];
+    for (let i = 0; i < encodedArray.length; i += 2) {
+      const count = encodedArray[i];
+      if (count === 0) {
+        throw new Error("Invalid RLE stream: zero run count");
+      }
+      totalLen += count;
+    }
 
     const decoded = new Uint8Array(totalLen);
     let outIdx = 0;
@@ -48,8 +60,15 @@ class RLEncoder {
     for (let i = 0; i < encodedArray.length; i += 2) {
       const count = encodedArray[i];
       const byte = encodedArray[i + 1];
-      for (let j = 0; j < count; j++) decoded[outIdx++] = byte;
+      decoded.fill(byte, outIdx, outIdx + count);
+      outIdx += count;
     }
     return decoded;
   }
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = RLEncoder;
+} else if (typeof window !== "undefined") {
+  window.RLEncoder = RLEncoder;
 }
