@@ -6,533 +6,1035 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <title>ECO — Private File Sharing</title>
+    <title>ECO: Direct P2P Encrypted File Transfer</title>
+    <meta name="theme-color" content="#047857" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#080C16" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="public/style.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("eco_color_theme");
+          var isDark =
+            stored === "dark" ||
+            (!stored &&
+              window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (isDark) {
+            document.documentElement.classList.add("dark");
+            document.documentElement.style.colorScheme = "dark";
+          } else {
+            document.documentElement.classList.remove("dark");
+            document.documentElement.style.colorScheme = "light";
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body>
-    <div class="mesh-bg" aria-hidden="true">
-      <div class="mesh-blob blob-a"></div>
-      <div class="mesh-blob blob-b"></div>
-      <div class="mesh-blob blob-c"></div>
-      <div class="mesh-blob blob-d"></div>
-    </div>
-
-    <canvas id="fx"></canvas>
-
-    <div class="app">
-      <header class="header">
-        <div class="logo">
-          <div class="logo-mark" aria-hidden="true">🔗</div>
-          <div class="logo-text">
-            <div class="logo-name">ECO</div>
-            <div class="logo-sub">Private file sharing</div>
-          </div>
-        </div>
-
-        <div style="display: flex; align-items: center; gap: 10px">
-          <a
-            href="https://github.com/nileshatgithab/ECO"
-            target="_blank"
-            class="github-link"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              stroke="currentColor"
-              stroke-width="2"
-              fill="none"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+  <body
+    class="bg-[#EEF3FA] dark:bg-[#080C16] ambient-glow-light dark:ambient-glow-dark text-slate-900 dark:text-slate-100 antialiased font-sans transition-colors duration-150"
+  >
+    <div class="min-h-dvh flex flex-col">
+      <!-- Sticky Frosted Mobile-First Top Bar -->
+      <header
+        class="sticky top-0 z-30 bg-white/80 dark:bg-slate-950/80 backdrop-blur-2xl border-b border-slate-200/80 dark:border-white/[0.08] pt-safe"
+      >
+        <div
+          class="max-w-7xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2.5"
+        >
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div
+              class="w-9 h-9 rounded-xl bg-emerald-700 dark:bg-emerald-400 text-white dark:text-slate-950 flex items-center justify-center shrink-0 shadow-xs"
+              aria-hidden="true"
             >
-              <path
-                d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
-              ></path>
-            </svg>
-            <span class="gh-text">Star on GitHub</span>
-          </a>
-          <div
-            class="conn-badge"
-            id="connBadge"
-            onclick="S.connected ? showExitModal() : jumpToConnect()"
-            role="button"
-            tabindex="0"
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+            </div>
+            <div class="leading-tight min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-extrabold tracking-tight">ECO</span>
+                <span
+                  id="hdr-code-pill"
+                  class="lg:hidden px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/[0.08] font-mono text-xs font-semibold text-slate-700 dark:text-slate-300"
+                >
+                  INIT
+                </span>
+              </div>
+              <div class="hidden sm:block text-xs text-slate-600 dark:text-slate-400 truncate">
+                Direct encrypted P2P transfer
+              </div>
+            </div>
+          </div>
+
+          <!-- Desktop Step Progress -->
+          <nav
+            class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-white/[0.08]"
+            id="stepper"
+            aria-label="Transfer progress"
           >
-            <span class="conn-dot" id="connDot"></span>
-            <span id="connText">Not connected</span>
+            <div class="step-item active" id="s1">
+              <span class="step-num">1</span>
+              <span>Payload</span>
+            </div>
+            <div class="step-connector" id="sc1"></div>
+            <div class="step-item" id="s2">
+              <span class="step-num">2</span>
+              <span>Pair</span>
+            </div>
+            <div class="step-connector" id="sc2"></div>
+            <div class="step-item" id="s3">
+              <span class="step-num">3</span>
+              <span>Stream</span>
+            </div>
+          </nav>
+
+          <!-- Top Actions -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              id="theme-toggle"
+              onclick="toggleTheme()"
+              class="h-9 w-9 rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
+              aria-label="Toggle theme"
+            >
+              <svg
+                id="theme-sun"
+                style="display: none"
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <svg
+                id="theme-moon"
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            </button>
+
+            <a
+              href="https://github.com/piyush-thefool-dev/ECO"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hidden sm:inline-flex h-9 px-3 rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 items-center gap-1.5 text-xs font-semibold no-underline transition-colors"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="15"
+                height="15"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+              </svg>
+              <span>GitHub</span>
+            </a>
+
+            <button
+              type="button"
+              id="connBadge"
+              onclick="S.connected ? showExitModal() : jumpToConnect()"
+              class="h-9 px-3 rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-white/90 dark:bg-slate-900/90 text-slate-900 dark:text-slate-100 inline-flex items-center gap-2 text-xs font-semibold transition-colors active:scale-95 cursor-pointer"
+            >
+              <span class="conn-dot" id="connDot"></span>
+              <span id="connText">Connecting…</span>
+            </button>
           </div>
         </div>
       </header>
 
-      <div class="stepper" id="stepper" role="list">
-        <div class="step-item active" id="s1" role="listitem">
-          <div class="step-circle"><span class="step-num">1</span></div>
-          <div class="step-label">File</div>
-        </div>
-        <div class="step-connector" id="sc1"></div>
-        <div class="step-item" id="s2" role="listitem">
-          <div class="step-circle"><span class="step-num">2</span></div>
-          <div class="step-label">Connect</div>
-        </div>
-        <div class="step-connector" id="sc2"></div>
-        <div class="step-item" id="s3" role="listitem">
-          <div class="step-circle"><span class="step-num">3</span></div>
-          <div class="step-label">Send</div>
-        </div>
-      </div>
-
-      <section class="section" id="sec-drop">
-        <div
-          class="drop-zone"
-          id="dropzone"
-          ondragover="onDragOver(event)"
-          ondragleave="onDragLeave(event)"
-          ondrop="onDrop(event)"
-          role="button"
-          tabindex="0"
-          aria-label="Drop file here or click to browse"
+      <!-- Mobile-First Main Workspace (Single-column Tabbed below lg, 2-col Workbench on lg+) -->
+      <main class="flex-1 w-full max-w-7xl mx-auto px-3.5 sm:px-6 pt-4 pb-24 lg:pb-8">
+        <!-- Incoming Peer Connection Approval Banner (Visible on all tabs/viewports) -->
+        <section
+          id="incoming-request-banner"
+          style="display: none"
+          aria-live="assertive"
+          class="mb-4 glass-card rounded-2xl p-4 border-2 border-emerald-600/60 dark:border-emerald-400/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
-          <div id="empty-state">
-            <div class="drop-hero" id="drop-hero">
-              <span id="drop-emoji">📂</span>
+          <div class="min-w-0">
+            <div class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              Incoming pairing request
             </div>
-            <h2 class="drop-title">Drop files here</h2>
-            <p class="drop-sub">
-              Documents, photos, code — anything. ECO shrinks it and delivers it
-              straight to your friend, privately.
-            </p>
-            <button
-              class="btn btn-primary"
-              onclick="
-                document.getElementById('file-input').click();
-                event.stopPropagation();
-              "
-            >
-              Choose files
-            </button>
-            <p style="font-size: 12px; color: var(--ink-dim); margin-top: 13px">
-              Any file type · Up to 500 MB
-            </p>
+            <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 mt-0.5" id="incoming-request-text">
+              A peer wants to connect to your session.
+            </div>
           </div>
-
-          <div class="file-row" id="file-row" style="display: none">
-            <div class="file-thumb" id="file-thumb">
-              <span id="file-emoji">📄</span>
-            </div>
-            <div style="flex: 1; min-width: 0">
-              <div class="file-name" id="file-name">—</div>
-              <div class="file-meta" id="file-meta">—</div>
-              <div class="chips" id="file-chips"></div>
-            </div>
+          <div class="flex items-center gap-2 shrink-0">
             <button
-              class="btn btn-glass btn-sm"
-              onclick="
-                clearFile();
-                event.stopPropagation();
-              "
-              aria-label="Remove file"
+              type="button"
+              id="accept-conn-btn"
+              onclick="acceptIncomingRequest()"
+              class="h-10 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-slate-950 text-xs sm:text-sm font-bold cursor-pointer"
             >
-              ✕
+              Accept
+            </button>
+            <button
+              type="button"
+              id="reject-conn-btn"
+              onclick="rejectIncomingRequest()"
+              class="h-10 px-4 rounded-xl border border-red-700 dark:border-red-400 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/50 text-xs sm:text-sm font-bold cursor-pointer"
+            >
+              Reject
             </button>
           </div>
-        </div>
+        </section>
 
-        <div class="coach" id="coach1">
-          <button
-            class="coach-x"
-            onclick="this.parentElement.classList.remove('on')"
-            aria-label="Dismiss"
-          >
-            ✕
-          </button>
-          <strong>Nice!</strong> Your file is ready. Now scroll down to connect
-          with your friend.
-        </div>
-      </section>
-
-      <section
-        class="section reveal"
-        id="sec-compression"
-        style="display: none"
-      >
-        <div class="section-label">File snapshot</div>
-        <div class="compression-banner">
-          <div>
-            <div class="c-pct" id="c-pct">—<sup>%</sup></div>
-            <div style="font-size: 12px; opacity: 0.72; margin-top: 2px">
-              smaller before it travels
-            </div>
-          </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
+          <!-- TAB 1 / LEFT WORKSPACE: FILES, COMPRESSION, TRANSFER -->
           <div
-            style="
-              flex: 1;
-              padding-left: 17px;
-              border-left: 1px solid rgba(255, 255, 255, 0.18);
-            "
+            id="panel-tab-transfer"
+            class="lg:col-span-7 space-y-4"
           >
-            <div class="c-detail" id="c-detail">—</div>
-          </div>
-        </div>
-        <div class="stat-grid">
-          <div class="stat-box">
-            <div class="stat-val" id="s-orig">—</div>
-            <div class="stat-lbl">Original size</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" style="color: var(--teal-deep)" id="s-comp">
-              —
-            </div>
-            <div class="stat-lbl">After shrinking</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" id="s-time">—</div>
-            <div class="stat-lbl">Est. send time</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" style="color: var(--green)" id="s-saved">
-              —
-            </div>
-            <div class="stat-lbl">Data saved</div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section reveal" id="sec-connect" style="display: none">
-        <div class="section-label">Connect with a friend</div>
-        <div class="card">
-          <div class="card-body">
-            <div class="code-label" style="display: flex; align-items: center">
-              Your share code
-              <div class="tip-wrap">
-                <span class="tip-q">?</span>
-                <div class="tip-box">
-                  Share this code with the person you want to send to. They'll
-                  enter it on their ECO screen.
+            <!-- Files & Clipboard Dropzone -->
+            <section class="glass-card rounded-2xl p-4 sm:p-5" id="sec-drop">
+              <div class="flex flex-wrap items-start justify-between gap-3 mb-3.5">
+                <div>
+                  <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
+                    Files &amp; Clipboard
+                  </h1>
+                  <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+                    Adaptive Huffman + RLE in RAM, streamed directly device-to-device.
+                  </p>
                 </div>
-              </div>
-            </div>
-
-            <div class="code-display" id="code-display">
-              <div style="display: flex; align-items: center; gap: 12px">
-                <div class="code-val" id="my-code">—</div>
-                <button class="copy-btn" id="copy-btn" onclick="copyCode()">
-                  Copy
+                <button
+                  type="button"
+                  onclick="handlePasteButton()"
+                  class="h-9 px-3 rounded-xl border border-slate-200 dark:border-white/[0.1] bg-slate-100/90 dark:bg-slate-800/80 hover:bg-slate-200/80 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="9" y="2" width="6" height="4" rx="1" />
+                    <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2" />
+                  </svg>
+                  <span>Paste</span>
                 </button>
               </div>
 
-              <div class="qr-wrap">
-                <div id="qrcode" class="qr-code"></div>
-                <div class="qr-lbl">SCAN TO JOIN</div>
-              </div>
-            </div>
-
-            <div class="bridge" id="bridge" style="display: none">
-              <div class="bridge-row">
-                <div class="bridge-node lit" id="bn-you">
-                  <div class="bridge-icon"><span>💻</span></div>
-                  <div class="bridge-lbl">You</div>
+              <div
+                class="drop-zone rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-950/50 p-5 sm:p-7 text-center cursor-pointer transition-colors"
+                id="dropzone"
+                onclick="onDropzoneClick(event)"
+                ondragover="onDragOver(event)"
+                ondragleave="onDragLeave(event)"
+                ondrop="onDrop(event)"
+                onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onDropzoneClick(event); }"
+                role="button"
+                tabindex="0"
+                aria-label="Drop files here or press Enter to browse"
+              >
+                <div id="empty-state" class="space-y-3">
+                  <div
+                    class="w-12 h-12 mx-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/[0.08] text-emerald-700 dark:text-emerald-400 flex items-center justify-center shadow-xs"
+                    aria-hidden="true"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="24"
+                      height="24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
+                      Drop files or paste clipboard
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-sm mx-auto">
+                      Tap to pick files, drag &amp; drop, or press <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-xs">Ctrl+V</kbd>.
+                    </p>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onclick="event.stopPropagation(); document.getElementById('file-input').click();"
+                      class="h-10 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-slate-950 text-sm font-bold shadow-xs transition-colors active:scale-95 cursor-pointer"
+                    >
+                      Choose files
+                    </button>
+                    <button
+                      type="button"
+                      onclick="event.stopPropagation(); document.getElementById('folder-input').click();"
+                      class="h-10 px-4 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      Choose folder
+                    </button>
+                  </div>
                 </div>
-                <div class="bridge-track">
-                  <svg viewBox="0 0 240 30" preserveAspectRatio="none">
-                    <line class="bt-bg" x1="0" y1="15" x2="240" y2="15" />
-                    <line
-                      class="bt-line"
-                      id="bt-line"
-                      x1="0"
-                      y1="15"
-                      x2="240"
-                      y2="15"
-                    />
-                    <circle
-                      class="bt-particle"
-                      id="bt-p1"
-                      cx="0"
-                      cy="15"
-                      r="4.5"
-                    />
-                    <circle
-                      class="bt-particle"
-                      id="bt-p2"
-                      cx="0"
-                      cy="15"
-                      r="3"
-                    />
-                    <circle
-                      class="bt-particle"
-                      id="bt-p3"
-                      cx="0"
-                      cy="15"
-                      r="2"
-                    />
+
+                <div id="file-loaded" style="display: none">
+                  <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                    <div class="min-w-0">
+                      <div class="text-sm font-bold text-slate-900 dark:text-slate-100 break-words" id="queue-summary-title">
+                        Selected files
+                      </div>
+                      <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" id="queue-summary-meta">
+                        Ready
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onclick="event.stopPropagation(); document.getElementById('file-input').click();"
+                        class="h-8 px-3 rounded-lg border border-slate-200 dark:border-white/[0.1] bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-semibold cursor-pointer"
+                      >
+                        + Add
+                      </button>
+                      <button
+                        type="button"
+                        onclick="event.stopPropagation(); clearFile();"
+                        class="h-8 px-3 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5 max-h-52 overflow-y-auto" id="queue-list"></div>
+                </div>
+              </div>
+
+              <!-- Mobile Quick Hint to Pair when files queued and not connected -->
+              <div
+                id="mobile-pair-cta"
+                class="hidden lg:hidden mt-3 items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-500/30"
+              >
+                <span class="text-xs font-semibold text-amber-900 dark:text-amber-200">
+                  Files ready. Connect with a peer to send.
+                </span>
+                <button
+                  type="button"
+                  onclick="switchMobileTab('pair')"
+                  class="h-8 px-3 rounded-lg bg-emerald-700 dark:bg-emerald-400 text-white dark:text-slate-950 text-xs font-bold shrink-0 cursor-pointer"
+                >
+                  Open Pair
+                </button>
+              </div>
+
+              <!-- Clipboard Text Decision Bar -->
+              <div
+                class="mt-3 p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-500/30"
+                id="clipboard-prompt"
+                style="display: none"
+              >
+                <div class="text-xs font-bold text-slate-900 dark:text-slate-100">
+                  Clipboard text detected
+                </div>
+                <div
+                  class="font-mono text-xs text-slate-700 dark:text-slate-300 mt-1 mb-2.5 break-words"
+                  id="clip-preview-text"
+                ></div>
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onclick="sendPendingClipboardAsSnippet()"
+                    class="h-8 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-slate-950 text-xs font-bold cursor-pointer"
+                  >
+                    Send to Peer Feed
+                  </button>
+                  <button
+                    type="button"
+                    onclick="queuePendingClipboardAsFile()"
+                    class="h-8 px-3 rounded-lg border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs font-semibold cursor-pointer"
+                  >
+                    Queue as .txt
+                  </button>
+                  <button
+                    type="button"
+                    onclick="dismissClipboardPrompt()"
+                    class="h-8 px-3 rounded-lg text-slate-600 dark:text-slate-300 text-xs font-semibold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+              <div
+                id="disk-stream-wrap"
+                style="display: none"
+                class="mt-3 pt-3 border-t border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between gap-2"
+              >
+                <span class="text-xs text-slate-600 dark:text-slate-400">
+                  Auto-extracts on arrival (enable to pick save disk path for huge files)
+                </span>
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shrink-0 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    id="disk-stream-toggle"
+                    class="accent-emerald-700 dark:accent-emerald-400"
+                  />
+                  <span>Direct-to-Disk</span>
+                </label>
+              </div>
+            </section>
+
+            <!-- Compression Telemetry -->
+            <section class="glass-card rounded-2xl p-4 sm:p-5" id="sec-compression" style="display: none">
+              <div class="flex items-center justify-between gap-3">
+                <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">
+                  Compression Telemetry
+                </h2>
+                <div class="font-mono text-lg font-bold text-emerald-700 dark:text-emerald-400" id="c-pct">
+                  Ready
+                </div>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1" id="c-detail">
+                Adaptive Huffman + RLE engine active.
+              </p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 pt-3 border-t border-slate-200/80 dark:border-white/[0.08]">
+                <div>
+                  <div class="text-xs text-slate-600 dark:text-slate-400">Original</div>
+                  <div class="font-mono text-sm font-bold mt-0.5" id="s-orig">0 B</div>
+                </div>
+                <div>
+                  <div class="text-xs text-slate-600 dark:text-slate-400">Wire size</div>
+                  <div class="font-mono text-sm font-bold text-emerald-700 dark:text-emerald-400 mt-0.5" id="s-comp">
+                    0 B
+                  </div>
+                </div>
+                <div>
+                  <div class="text-xs text-slate-600 dark:text-slate-400">Saved</div>
+                  <div class="font-mono text-sm font-bold text-green-800 dark:text-green-400 mt-0.5" id="s-saved">
+                    0 B
+                  </div>
+                </div>
+                <div>
+                  <div class="text-xs text-slate-600 dark:text-slate-400">Remaining</div>
+                  <div class="font-mono text-sm font-bold mt-0.5" id="s-time">Ready</div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Active / Ready Transfer -->
+            <section class="glass-card rounded-2xl p-4 sm:p-5" id="sec-send" style="display: none">
+              <div id="send-idle">
+                <div class="flex flex-wrap items-start justify-between gap-2 mb-3.5">
+                  <div>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">
+                      Ready to Stream
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5" id="send-file-desc">
+                      No file selected
+                    </p>
+                  </div>
+                  <span
+                    class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30"
+                    id="send-peer-desc"
+                  >
+                    Encrypted
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  id="send-btn"
+                  onclick="doSend()"
+                  class="w-full h-11 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-slate-950 text-sm font-bold shadow-xs transition-colors active:scale-[0.98] cursor-pointer"
+                >
+                  Send file
+                </button>
+              </div>
+
+              <div id="send-active" style="display: none">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div class="text-sm font-bold" id="prog-title">Sending…</div>
+                  <div class="font-mono text-base font-bold text-emerald-700 dark:text-emerald-400" id="prog-pct">
+                    0%
+                  </div>
+                </div>
+                <div
+                  class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"
+                  id="prog-track-wrap"
+                >
+                  <div
+                    class="h-full bg-emerald-700 dark:bg-emerald-400 transition-[width] duration-150"
+                    id="prog-bar"
+                    style="width: 0%"
+                  ></div>
+                </div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mt-2 break-words" id="prog-sub">
+                  Preparing…
+                </div>
+
+                <div
+                  class="mt-3 pt-3 border-t border-slate-200/80 dark:border-white/[0.08] flex items-center gap-4"
+                  id="speedo-card"
+                >
+                  <div class="min-w-[96px]">
+                    <div class="font-mono text-base font-bold text-emerald-700 dark:text-emerald-400" id="speedo-val">
+                      0.0 MB/s
+                    </div>
+                    <div class="font-mono text-xs text-slate-600 dark:text-slate-400" id="speedo-sub">
+                      0 B
+                    </div>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                      <div
+                        class="h-full bg-emerald-700 dark:bg-emerald-400 transition-[width] duration-200"
+                        id="speedo-bar"
+                        style="width: 0%"
+                      ></div>
+                    </div>
+                    <div class="flex justify-between font-mono text-xs text-slate-600 dark:text-slate-400 mt-1">
+                      <span>0</span>
+                      <span>Peak <span id="peak-spd">0</span> MB/s</span>
+                      <span>25+</span>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onclick="doAbort()"
+                  class="w-full h-9 mt-3 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold cursor-pointer"
+                >
+                  Stop transfer
+                </button>
+              </div>
+            </section>
+
+            <!-- Completion Card -->
+            <section
+              class="glass-card rounded-2xl p-4 sm:p-5 border-emerald-600/50 dark:border-emerald-400/40"
+              id="sec-success"
+              style="display: none"
+            >
+              <div class="flex items-center gap-3 mb-3">
+                <div
+                  class="w-10 h-10 rounded-xl bg-green-600/15 text-green-800 dark:text-green-400 flex items-center justify-center shrink-0"
+                  aria-hidden="true"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </div>
-                <div class="bridge-node" id="bn-friend">
-                  <div class="bridge-icon"><span>👤</span></div>
-                  <div class="bridge-lbl">Friend</div>
+                <div>
+                  <h2 class="text-base font-bold" id="success-title">Delivered</h2>
+                  <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400" id="success-sub">
+                    Transfer completed directly peer-to-peer.
+                  </p>
                 </div>
               </div>
-              <div class="bridge-caption" id="bridge-caption">
-                Establishing link…
+              <div
+                class="p-2.5 rounded-xl bg-green-600/10 text-green-800 dark:text-green-300 text-xs sm:text-sm font-semibold mb-3"
+                id="success-saved"
+              ></div>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  onclick="prepareNextTransfer()"
+                  class="h-10 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-slate-950 text-xs sm:text-sm font-bold cursor-pointer"
+                >
+                  New transfer
+                </button>
+                <button
+                  type="button"
+                  onclick="$('sec-success').style.display = 'none'"
+                  class="h-10 px-4 rounded-xl border border-slate-200 dark:border-white/[0.1] bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold cursor-pointer"
+                >
+                  Dismiss
+                </button>
               </div>
-            </div>
+            </section>
+          </div>
 
-            <div class="or-sep" id="or-sep">then enter theirs</div>
-
-            <div class="field-wrap">
-              <label
-                class="field-label"
-                for="peer-input"
-                style="display: flex; align-items: center"
-              >
-                Your friend's share code
-                <div class="tip-wrap">
-                  <span class="tip-q">?</span>
-                  <div class="tip-box">
-                    Ask your friend to open ECO and share their code. It looks
-                    like TIDE-5581.
-                  </div>
-                </div>
-              </label>
-              <input
-                class="field"
-                id="peer-input"
-                type="text"
-                placeholder="e.g. TIDE-5581"
-                style="
-                  font-family: &quot;Fraunces&quot;, serif;
-                  font-size: 18px;
-                  letter-spacing: 2.5px;
-                  text-transform: uppercase;
-                "
-                oninput="
-                  let v = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-                  if (v.length > 4) {
-                    v = v.substring(0, 4) + '-' + v.substring(4, 8);
-                  }
-                  this.value = v.substring(0, 9);
-                "
-                onkeydown="if (event.key === 'Enter') doConnect();"
-              />
-              <div class="field-hint">
-                Your friend can find this at the top of their ECO screen.
-              </div>
-            </div>
-
-            <button
-              class="btn btn-primary btn-full"
-              id="connect-btn"
-              onclick="doConnect()"
+          <!-- TAB 2 & 3 / RIGHT WORKSPACE: PAIRING, LAN DISCOVERY, PIN & P2P CHAT -->
+          <div class="lg:col-span-5 space-y-4">
+            <!-- Peer Pairing & LAN Discovery -->
+            <section
+              class="glass-card rounded-2xl p-4 sm:p-5 hidden lg:block"
+              id="sec-connect"
             >
-              Connect with friend →
-            </button>
-          </div>
+              <div class="flex items-start justify-between gap-2 mb-3.5">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">
+                    Peer Pairing
+                  </h2>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                    Share code, scan QR, or tap a nearby LAN device.
+                  </p>
+                </div>
+                <span
+                  class="pill-tag px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/[0.08]"
+                  id="own-pin-status"
+                >
+                  Open room
+                </span>
+              </div>
 
-          <div class="privacy-bar">
-            <span>🔒</span>
-            <span>Direct connection — file never touches a server</span>
-            <div class="tip-wrap" style="margin-left: auto">
-              <span class="tip-q">?</span>
-              <div class="tip-box">
-                ECO builds a direct encrypted pipe between your two devices. No
-                cloud. No logs. Nothing stored.
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section reveal" id="sec-send" style="display: none">
-        <div class="section-label">Ready to send</div>
-        <div class="card">
-          <div class="card-body">
-            <div id="send-idle">
-              <div class="feat-row" style="padding-top: 0">
-                <div class="feat-icon" style="background: var(--green-soft)">
-                  ✅
-                </div>
-                <div>
-                  <div class="feat-title">File shrunk &amp; ready</div>
-                  <div class="feat-desc" id="send-file-desc">—</div>
-                </div>
-              </div>
-              <div class="feat-row">
-                <div class="feat-icon" style="background: var(--teal-soft)">
-                  🔗
-                </div>
-                <div>
-                  <div class="feat-title">Direct connection live</div>
-                  <div class="feat-desc" id="send-peer-desc">—</div>
-                </div>
-              </div>
-              <div class="feat-row">
-                <div class="feat-icon" style="background: #fef9c3">🔒</div>
-                <div>
-                  <div class="feat-title">End-to-end encrypted</div>
-                  <div class="feat-desc">Only you two can see this file</div>
-                </div>
-              </div>
-              <button
-                class="btn btn-primary btn-full btn-lg"
-                id="send-btn"
-                style="margin-top: 18px"
-                onclick="doSend(this)"
+              <!-- Session Code + QR Card -->
+              <div
+                class="py-3.5 border-y border-slate-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 mb-3.5"
               >
-                Send this file →
-              </button>
-            </div>
-
-            <div id="send-active" style="display: none">
-              <div class="prog-header">
-                <div class="prog-label">Sending your file…</div>
-                <div class="prog-pct" id="prog-pct">0%</div>
-              </div>
-              <div class="prog-track">
-                <div class="prog-fill" id="prog-bar" style="width: 0%"></div>
-              </div>
-              <div class="prog-sub" id="prog-sub">Encrypting…</div>
-
-              <div class="speedo">
-                <div>
-                  <div class="speedo-val" id="speedo-val">0 MB/s</div>
-                  <div class="speedo-lbl">Transfer speed</div>
-                  <div class="speedo-sub" id="speedo-sub">Starting…</div>
-                </div>
-                <div style="flex: 1">
-                  <div class="speedo-bar-track">
-                    <div
-                      class="speedo-bar-fill"
-                      id="speedo-bar"
-                      style="width: 0%"
-                    ></div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    Your session code
                   </div>
-                  <div class="peak-row">
-                    <span>0</span>
-                    <span>Peak: <span id="peak-spd">0</span> MB/s</span>
-                    <span>10+</span>
+                  <div class="flex items-center gap-2 mb-2.5">
+                    <span class="font-mono text-lg sm:text-xl font-bold tracking-wider" id="my-code">
+                      INIT
+                    </span>
+                    <button
+                      type="button"
+                      id="copy-btn"
+                      onclick="copyCode()"
+                      class="h-8 px-2.5 rounded-lg border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <div class="flex gap-1.5">
+                    <input
+                      type="password"
+                      id="own-pin-input"
+                      maxlength="12"
+                      placeholder="Optional PIN (4+)"
+                      aria-label="Optional room PIN"
+                      onkeydown="if (event.key === 'Enter') applyOwnPin();"
+                      class="flex-1 min-w-0 h-9 px-2.5 rounded-lg border border-slate-300 dark:border-white/[0.1] bg-white dark:bg-slate-900 font-mono text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500"
+                    />
+                    <button
+                      type="button"
+                      onclick="applyOwnPin()"
+                      class="h-9 px-3 rounded-lg border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 shrink-0 cursor-pointer"
+                    >
+                      Set PIN
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex sm:flex-col items-center gap-2 sm:gap-1 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-white/[0.08] sm:pl-3.5">
+                  <div
+                    id="qrcode"
+                    class="qr-code w-[74px] h-[74px] p-1 bg-white rounded-lg border border-slate-200 flex items-center justify-center text-xs text-slate-900"
+                  ></div>
+                  <div class="text-xs font-bold text-slate-600 dark:text-slate-400">
+                    Scan QR
                   </div>
                 </div>
               </div>
 
-              <button
-                class="btn btn-glass btn-full btn-sm"
-                style="margin-top: 13px"
-                onclick="doAbort()"
+              <!-- Live Tunnel Bridge -->
+              <div
+                class="bridge py-3 border-b border-slate-200/80 dark:border-white/[0.08] mb-3.5"
+                id="bridge"
               >
-                Stop sending
-              </button>
-            </div>
+                <div class="flex items-center gap-2.5">
+                  <div class="bridge-node lit flex items-center gap-1.5 text-xs font-bold" id="bn-you">
+                    <span class="bridge-dot w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                    <span>You</span>
+                  </div>
+                  <div class="flex-1">
+                    <svg class="w-full h-3.5 block" viewBox="0 0 240 20" preserveAspectRatio="none">
+                      <line class="stroke-slate-300 dark:stroke-slate-700" stroke-width="2" stroke-dasharray="4 4" x1="0" y1="10" x2="240" y2="10" />
+                      <line class="bt-line stroke-green-600 dark:stroke-green-400" stroke-width="2.5" id="bt-line" x1="0" y1="10" x2="240" y2="10" />
+                    </svg>
+                  </div>
+                  <div class="bridge-node flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-400" id="bn-friend">
+                    <span class="bridge-dot w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                    <span>Peer</span>
+                  </div>
+                </div>
+                <div class="bridge-caption text-xs text-slate-600 dark:text-slate-400 text-center mt-1.5" id="bridge-caption">
+                  Establishing link…
+                </div>
+              </div>
+
+              <!-- Connected Lock Bar -->
+              <div
+                id="connected-bar"
+                style="display: none"
+                class="p-3 rounded-xl bg-green-600/10 border border-green-600/30 flex items-center justify-between gap-3 mb-2"
+              >
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-bold text-green-800 dark:text-green-300">
+                    Room <span class="font-mono" id="connected-room-label">ACTIVE</span> locked
+                  </div>
+                  <div class="text-xs text-slate-700 dark:text-slate-300">
+                    DTLS-SRTP tunnel active (signaling exited)
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onclick="showExitModal()"
+                  class="h-8 px-3 rounded-lg border border-red-700 dark:border-red-400 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/50 text-xs font-bold shrink-0 cursor-pointer"
+                >
+                  Disconnect
+                </button>
+              </div>
+
+              <!-- Pairing Controls -->
+              <div id="pairing-controls" class="space-y-3.5">
+                <div>
+                  <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5" for="peer-input">
+                    <span>Join peer code</span>
+                    <span class="hover-tip-group relative inline-flex">
+                      <button
+                        type="button"
+                        data-compact
+                        aria-label="Help about peer code"
+                        class="w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center justify-center"
+                      >
+                        ?
+                      </button>
+                      <span
+                        role="tooltip"
+                        class="hover-tip absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-52 p-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs shadow-lg z-40"
+                      >
+                        Enter your friend's code (like TIDE-5581) or tap a device below.
+                      </span>
+                    </span>
+                  </label>
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <input
+                      id="peer-input"
+                      type="text"
+                      placeholder="TIDE-5581"
+                      oninput="
+                        let v = this.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+                        this.value = v.substring(0, 16);
+                      "
+                      onkeydown="if (event.key === 'Enter') doConnect();"
+                      class="flex-1 h-10 px-3 rounded-xl border border-slate-300 dark:border-white/[0.1] bg-white dark:bg-slate-950/60 font-mono text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500"
+                    />
+                    <button
+                      type="button"
+                      id="connect-btn"
+                      onclick="doConnect()"
+                      class="h-10 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-slate-950 text-xs sm:text-sm font-bold shrink-0 cursor-pointer transition-colors"
+                    >
+                      Connect with peer
+                    </button>
+                    <button
+                      type="button"
+                      id="cancel-connect-btn"
+                      style="display: none"
+                      onclick="cancelPendingConnect()"
+                      class="h-10 px-3.5 rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold shrink-0 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+
+                <!-- PIN Prompt -->
+                <div id="peer-pin-wrap" style="display: none">
+                  <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1" for="peer-pin-input">
+                    Room PIN required
+                  </label>
+                  <div class="flex gap-2">
+                    <input
+                      id="peer-pin-input"
+                      type="password"
+                      maxlength="12"
+                      placeholder="Enter room PIN"
+                      onkeydown="if (event.key === 'Enter') doConnect();"
+                      class="flex-1 h-10 px-3 rounded-xl border border-slate-300 dark:border-white/[0.1] bg-white dark:bg-slate-950/60 font-mono text-sm text-slate-900 dark:text-slate-100"
+                    />
+                    <button
+                      type="button"
+                      onclick="doConnect()"
+                      class="h-10 px-4 rounded-xl bg-emerald-700 dark:bg-emerald-400 text-white dark:text-slate-950 text-xs font-bold cursor-pointer"
+                    >
+                      Unlock
+                    </button>
+                  </div>
+                  <div class="text-xs font-semibold text-red-700 dark:text-red-400 mt-1" id="peer-pin-error"></div>
+                </div>
+
+                <!-- Nearby on LAN (mDNS) -->
+                <div class="pt-3 border-t border-slate-200/80 dark:border-white/[0.08]">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <div>
+                      <div class="text-xs font-bold text-slate-900 dark:text-slate-100">
+                        Nearby on LAN (mDNS)
+                      </div>
+                      <div class="text-xs text-slate-600 dark:text-slate-400">
+                        One-tap pairing on your local network
+                      </div>
+                    </div>
+                    <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        id="lan-visible-toggle"
+                        checked
+                        onchange="toggleLanVisibility()"
+                        class="accent-emerald-700 dark:accent-emerald-400"
+                      />
+                      <span>Visible</span>
+                    </label>
+                  </div>
+
+                  <input
+                    type="text"
+                    id="device-name-input"
+                    maxlength="36"
+                    placeholder="Your device label"
+                    aria-label="Your device name on LAN"
+                    onchange="updateDeviceName(this.value)"
+                    class="w-full h-9 px-2.5 mb-2 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-slate-950/60 text-xs text-slate-900 dark:text-slate-100"
+                  />
+
+                  <div class="space-y-1.5 max-h-40 overflow-y-auto" id="lan-peer-list">
+                    <div class="text-xs text-slate-600 dark:text-slate-400 p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-950/50 border border-dashed border-slate-300 dark:border-white/[0.1]">
+                      Scanning local network…
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- TAB 3: Encrypted P2P Chat & Clipboard Feed -->
+            <section
+              class="glass-card rounded-2xl p-4 sm:p-5 hidden lg:block"
+              id="sec-chat"
+            >
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">
+                    P2P Chat &amp; Clipboard
+                  </h2>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                    Encrypted messages and pasted snippets over WebRTC.
+                  </p>
+                </div>
+                <span
+                  class="pill-tag px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/[0.08]"
+                  id="chat-status-pill"
+                >
+                  Offline
+                </span>
+              </div>
+
+              <div
+                class="h-60 lg:h-52 overflow-y-auto p-3 rounded-xl bg-slate-100/80 dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/[0.06] flex flex-col gap-2 mb-2.5"
+                id="chat-feed"
+                aria-live="polite"
+              >
+                <div class="m-auto text-xs text-slate-600 dark:text-slate-400 text-center max-w-xs" id="chat-empty">
+                  Connect with a peer to chat or share clipboard text directly.
+                </div>
+              </div>
+
+              <div class="flex gap-2">
+                <input
+                  type="text"
+                  id="chat-input"
+                  placeholder="Type an encrypted P2P message…"
+                  disabled
+                  onkeydown="if (event.key === 'Enter') sendChatFromInput();"
+                  class="flex-1 h-10 px-3 rounded-xl border border-slate-300 dark:border-white/[0.1] bg-white dark:bg-slate-950/60 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 disabled:opacity-50"
+                />
+                <button
+                  type="button"
+                  id="chat-send-btn"
+                  disabled
+                  onclick="sendChatFromInput()"
+                  class="h-10 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-slate-950 text-xs sm:text-sm font-bold shrink-0 disabled:opacity-45 cursor-pointer"
+                >
+                  Send
+                </button>
+              </div>
+            </section>
           </div>
         </div>
-      </section>
 
-      <div class="success" id="sec-success" style="display: none">
-        <span class="success-emoji" id="success-emoji">🎉</span>
-        <h2 class="success-title" id="success-title">Delivered!</h2>
-        <p class="success-sub" id="success-sub">Your file arrived safely.</p>
+        <!-- Architecture Reference Strip -->
+        <footer class="mt-6 pt-5 border-t border-slate-200/80 dark:border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-600 dark:text-slate-400">
+          <div>
+            <strong class="block text-sm text-slate-900 dark:text-slate-100 mb-0.5">
+              Zero-Knowledge Signaling
+            </strong>
+            <span>Node.js + Socket.IO relays SDP/ICE only and exits once paired.</span>
+          </div>
+          <div>
+            <strong class="block text-sm text-slate-900 dark:text-slate-100 mb-0.5">
+              Zero-Store Streaming Compressor
+            </strong>
+            <span>LZ77 + RLE + Huffman compresses streams in flight and auto-extracts on arrival.</span>
+          </div>
+          <div>
+            <strong class="block text-sm text-slate-900 dark:text-slate-100 mb-0.5">
+              Resumable DTLS-SRTP Pipe
+            </strong>
+            <span>Direct encrypted browser-to-browser chunks with byte-exact resume.</span>
+          </div>
+        </footer>
+      </main>
+    </div>
 
-        <div
-          id="success-saved"
-          style="
-            color: var(--green);
-            font-weight: 600;
-            font-size: 15px;
-            margin-bottom: 16px;
-          "
-        ></div>
-
-        <div class="success-badge">
-          🔒 Never touched a server · Wiped from memory
-        </div>
-        <div>
-          <button
-            class="btn btn-primary"
-            onclick="prepareNextTransfer()"
-            style="margin-right: 8px; margin-bottom: 8px"
+    <!-- Mobile-First Bottom Tab Navigation Bar (< lg) -->
+    <nav
+      class="lg:hidden fixed bottom-0 inset-x-0 z-40 pb-safe bg-white/90 dark:bg-slate-950/90 backdrop-blur-2xl border-t border-slate-200/80 dark:border-white/[0.08]"
+      aria-label="Mobile navigation"
+    >
+      <div class="grid grid-cols-3 gap-1 px-2 pt-1.5">
+        <button
+          type="button"
+          id="mob-tab-transfer"
+          onclick="switchMobileTab('transfer')"
+          class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 cursor-pointer"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <span>Transfer</span>
+          <span
+            id="mobile-files-badge"
+            style="display: none"
+            class="absolute top-1 right-5 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-700 dark:bg-emerald-400 text-white dark:text-slate-950 font-mono text-xs font-bold flex items-center justify-center"
           >
-            Send another →
-          </button>
-          <button class="btn btn-glass" onclick="prepareNextTransfer()">
-            Done
-          </button>
-        </div>
+            0
+          </span>
+        </button>
+
+        <button
+          type="button"
+          id="mob-tab-pair"
+          onclick="switchMobileTab('pair')"
+          class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 cursor-pointer"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+          <span>Pair</span>
+          <span
+            id="mobile-pair-dot"
+            class="absolute top-1.5 right-6 w-2 h-2 rounded-full bg-amber-500"
+          ></span>
+        </button>
+
+        <button
+          type="button"
+          id="mob-tab-chat"
+          onclick="switchMobileTab('chat')"
+          class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 cursor-pointer"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>Chat</span>
+          <span
+            id="mobile-chat-badge"
+            style="display: none"
+            class="absolute top-1 right-5 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-700 dark:bg-emerald-400 text-white dark:text-slate-950 font-mono text-xs font-bold flex items-center justify-center"
+          >
+            0
+          </span>
+        </button>
       </div>
+    </nav>
 
-      <section
-        class="section"
-        id="sec-how"
-        style="margin-top: 8px; animation: fade-up 0.6s 0.3s var(--ease) both"
-      >
-        <div class="section-label">How ECO works</div>
-        <div class="card">
-          <div class="how-body">
-            <div class="feat-row" style="padding-top: 0">
-              <div class="feat-icon" style="background: var(--teal-soft)">
-                🗜
-              </div>
-              <div>
-                <div class="feat-title">Shrinks your file automatically</div>
-                <div class="feat-desc">
-                  Compresses before sending — especially fast for docs, code,
-                  and text.
-                </div>
-              </div>
-            </div>
-            <div class="feat-row">
-              <div class="feat-icon" style="background: var(--green-soft)">
-                🔒
-              </div>
-              <div>
-                <div class="feat-title">No server — ever</div>
-                <div class="feat-desc">
-                  Your file goes device-to-device. No cloud. No company sees it.
-                </div>
-              </div>
-            </div>
-            <div class="feat-row">
-              <div class="feat-icon" style="background: #fef9c3">⚡</div>
-              <div>
-                <div class="feat-title">Gone when you're done</div>
-                <div class="feat-desc">
-                  Transfer finishes → cleared from memory on both ends
-                  instantly.
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div class="modal-overlay" id="exit-modal" style="display: none">
-        <div class="modal-box">
-          <div class="modal-icon">⚠️</div>
-          <h3 class="modal-title">Disconnect and leave?</h3>
-          <p class="modal-sub">
-            Your peer connection will be lost. Any ongoing transfer will be
-            cancelled.
-          </p>
-          <div class="modal-btns">
-            <button class="btn btn-glass" onclick="closeExitModal()">
-              Stay
-            </button>
-            <button class="btn-danger" onclick="confirmExit()">Exit</button>
-          </div>
+    <!-- Disconnect Confirmation Modal -->
+    <div
+      class="fixed inset-0 z-[900] bg-slate-950/65 backdrop-blur-xs grid place-items-center p-4"
+      id="exit-modal"
+      style="display: none"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="exit-modal-title"
+    >
+      <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/[0.1] shadow-2xl p-5">
+        <h3 class="text-base font-bold text-slate-900 dark:text-slate-100" id="exit-modal-title">
+          Disconnect from peer?
+        </h3>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5 mb-5">
+          Your direct P2P tunnel will close and any active transfer will stop.
+        </p>
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            onclick="closeExitModal()"
+            class="h-9 px-4 rounded-xl border border-slate-200 dark:border-white/[0.1] text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold cursor-pointer"
+          >
+            Stay
+          </button>
+          <button
+            type="button"
+            onclick="confirmExit()"
+            class="h-9 px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-bold cursor-pointer"
+          >
+            Disconnect
+          </button>
         </div>
       </div>
     </div>
 
-    <div class="toast" id="toast" role="status" aria-live="polite">
-      <span class="toast-icon" id="toast-icon">✅</span>
-      <div>
-        <div style="font-weight: 600; font-size: 14px" id="toast-title">—</div>
-        <div
-          style="font-size: 12px; color: var(--ink-dim)"
-          id="toast-sub"
-        ></div>
+    <!-- Toast Notification -->
+    <div
+      class="toast glass-card rounded-2xl px-4 py-2.5 flex items-center gap-2.5 shadow-xl"
+      id="toast"
+      role="status"
+      aria-live="polite"
+    >
+      <span class="text-emerald-700 dark:text-emerald-400 shrink-0" id="toast-icon"></span>
+      <div class="min-w-0">
+        <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100" id="toast-title">
+          Status
+        </div>
+        <div class="text-xs text-slate-600 dark:text-slate-400 break-words" id="toast-sub"></div>
       </div>
     </div>
 
@@ -544,11 +1046,24 @@
       style="display: none"
       aria-hidden="true"
     />
+    <input
+      type="file"
+      id="folder-input"
+      webkitdirectory
+      multiple
+      onchange="onFileSelect(event)"
+      style="display: none"
+      aria-hidden="true"
+    />
 
     <script src="/socket.io/socket.io.js"></script>
-    <script src="rle.js"></script>
-    <script src="huffman.js"></script>
-    <script src="webrtc.js"></script>
-    <script src="script.js"></script>
+    <script src="src/compression/rle.js"></script>
+    <script src="src/compression/huffman.js"></script>
+    <script src="src/compression/lz77.js"></script>
+    <script src="src/compression/codec.js"></script>
+    <script src="src/compression/stream.js"></script>
+    <script src="src/transport/protocol.js"></script>
+    <script src="src/transport/webrtc.js"></script>
+    <script src="src/ui/script.js"></script>
   </body>
 </html>
